@@ -54,11 +54,19 @@ class Recipe:
     def __len__(self):
         return len(self.ingredients)
 
+class DietaryRecipe(Recipe):
+    def __init__(self, title: str, ingredients=None, dietary_restrictions=None):
+        super().__init__(title, ingredients)
+        self.dietary_restrictions = dietary_restrictions or []
 
+    def is_suitable_for(self, restriction: str) -> bool:
+        return restriction in self.dietary_restrictions
 if __name__ == "__main__":
     flour = Ingredient("Мука", 500, "г")
     eggs = Ingredient("Яйца", 3, "шт")
-    recipe = Recipe("Пицца", [flour, eggs])
+    recipe = DietaryRecipe("Пицца", [flour, eggs], ["vegetarian"])
 
     print(recipe.title)
     print(len(recipe))
+    print(recipe.is_suitable_for("vegetarian"))
+    print(recipe.is_suitable_for("vegan"))
