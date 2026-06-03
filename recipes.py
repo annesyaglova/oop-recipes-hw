@@ -61,12 +61,40 @@ class DietaryRecipe(Recipe):
 
     def is_suitable_for(self, restriction: str) -> bool:
         return restriction in self.dietary_restrictions
+class ShoppingList:
+    def __init__(self, recipes=None):
+        self.recipes = recipes or []
+
+    def add_recipe(self, recipe):
+        self.recipes.append(recipe)
+
+    def get_ingredients(self):
+        shopping = {}
+        for recipe in self.recipes:
+            for ingredient in recipe.ingredients:
+                key = (ingredient.name, ingredient.unit)
+                if key in shopping:
+                    shopping[key] += ingredient.quantity
+                else:
+                    shopping[key] = ingredient.quantity
+        return [
+            Ingredient(name, quantity, unit)
+            for (name, unit), quantity in shopping.items()
+        ]
+
+    def __len__(self):
+        return len(self.get_ingredients())
+
 if __name__ == "__main__":
     flour = Ingredient("Мука", 500, "г")
     eggs = Ingredient("Яйца", 3, "шт")
-    recipe = DietaryRecipe("Пицца", [flour, eggs], ["vegetarian"])
+    recipe1 = DietaryRecipe("Пицца", [flour, eggs], ["vegetarian"])
 
-    print(recipe.title)
-    print(len(recipe))
-    print(recipe.is_suitable_for("vegetarian"))
-    print(recipe.is_suitable_for("vegan"))
+    sugar = Ingredient("Сахар", 200, "г")
+    recipe2 = Recipe("Пирог", [sugar, flour])
+
+    shopping_list = ShoppingList([recipe1, recipe2])
+
+    print(len(shopping_list))
+    for ingredient in shopping_list.get_ingredients():
+        print(ingredient)
