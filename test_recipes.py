@@ -103,24 +103,38 @@ class TestShoppingList(unittest.TestCase):
         shopping_list = ShoppingList()
         recipe = Recipe("Пицца", [Ingredient("Мука", 500, "г")])
 
-        shopping_list.add_recipe(recipe)
+        shopping_list.add_recipe(recipe, 1)
 
         self.assertEqual(len(shopping_list.recipes), 1)
-        self.assertEqual(shopping_list.recipes[0], recipe)
+        self.assertEqual(shopping_list.recipes[0][0], recipe)
+        self.assertEqual(shopping_list.recipes[0][1], 1)
+
+    def test_add_recipe_invalid_portions(self):
+        shopping_list = ShoppingList()
+        recipe = Recipe("Пицца", [Ingredient("Мука", 500, "г")])
+
+        with self.assertRaises(ValueError):
+            shopping_list.add_recipe(recipe, 0)
+
+        with self.assertRaises(ValueError):
+            shopping_list.add_recipe(recipe, -1)
 
     def test_remove_recipe(self):
         recipe1 = Recipe("Пицца", [Ingredient("Мука", 500, "г")])
         recipe2 = Recipe("Пирог", [Ingredient("Сахар", 200, "г")])
-        shopping_list = ShoppingList([recipe1, recipe2])
+        shopping_list = ShoppingList()
+        shopping_list.add_recipe(recipe1, 1)
+        shopping_list.add_recipe(recipe2, 1)
 
         shopping_list.remove_recipe("Пицца")
 
         self.assertEqual(len(shopping_list.recipes), 1)
-        self.assertEqual(shopping_list.recipes[0].title, "Пирог")
+        self.assertEqual(shopping_list.recipes[0][0].title, "Пирог")
 
     def test_remove_recipe_missing(self):
         recipe = Recipe("Пицца", [Ingredient("Мука", 500, "г")])
-        shopping_list = ShoppingList([recipe])
+        shopping_list = ShoppingList()
+        shopping_list.add_recipe(recipe, 1)
 
         shopping_list.remove_recipe("Суп")
 
@@ -129,7 +143,9 @@ class TestShoppingList(unittest.TestCase):
     def test_get_list(self):
         recipe1 = Recipe("Пицца", [Ingredient("Мука", 500, "г"), Ingredient("Яйца", 3, "шт")])
         recipe2 = Recipe("Пирог", [Ingredient("Мука", 200, "г"), Ingredient("Сахар", 100, "г")])
-        shopping_list = ShoppingList([recipe1, recipe2])
+        shopping_list = ShoppingList()
+        shopping_list.add_recipe(recipe1, 1)
+        shopping_list.add_recipe(recipe2, 1)
 
         result = shopping_list.get_list()
 
@@ -138,8 +154,10 @@ class TestShoppingList(unittest.TestCase):
         self.assertEqual(result[2], Ingredient("Яйца", 3, "шт"))
 
     def test_add_shopping_lists(self):
-        sl1 = ShoppingList([Recipe("Пицца", [Ingredient("Мука", 500, "г")])])
-        sl2 = ShoppingList([Recipe("Пирог", [Ingredient("Сахар", 200, "г")])])
+        sl1 = ShoppingList()
+        sl2 = ShoppingList()
+        sl1.add_recipe(Recipe("Пицца", [Ingredient("Мука", 500, "г")]), 1)
+        sl2.add_recipe(Recipe("Пирог", [Ingredient("Сахар", 200, "г")]), 1)
 
         result = sl1 + sl2
 
@@ -147,7 +165,6 @@ class TestShoppingList(unittest.TestCase):
         self.assertEqual(len(sl1.recipes), 1)
         self.assertEqual(len(sl2.recipes), 1)
         self.assertEqual(len(result.recipes), 2)
-
 
 if __name__ == "__main__":
     unittest.main()
